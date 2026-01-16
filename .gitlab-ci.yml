@@ -1,0 +1,23 @@
+image: gitlab.potentpages.com:5678/potentpages/docker-images/php-8.4-extensions:master
+
+stages:
+- deployment
+
+cache:
+  paths:
+  - vendor
+
+#Production deployment (new Docker version)
+deploy_production_docker:
+  stage: deployment
+  environment:
+    name: production_docker
+  only:
+    refs:
+    - master
+  script:
+  - eval $(ssh-agent -s)
+  - ssh-add <(echo "$SSH_DOCKER_01")
+  - deployer deploy production_docker -vvv
+  - deployer link production_docker -vvv
+
